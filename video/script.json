@@ -1,0 +1,11 @@
+[
+ {"id": "v1_hello", "text": "Hello! It's Christmas, and I built a Christmas game for Reddit: Christmas After Dark."},
+ {"id": "v2_story", "text": "Every night at midnight, something precious disappears in a little Christmas town, and five townsfolk were out in the snow."},
+ {"id": "v3_explore", "text": "You are the detective. Search five places, tap to find clues, and rule suspects out by their coat, boots, hat and height."},
+ {"id": "v4_tips", "text": "Every player gets a different secret witness tip. Share it on the Investigation Board, and the whole subreddit cracks the case together."},
+ {"id": "v5_meter", "text": "The town suspicion meter shows who everyone suspects, live. But the crowd can be wrong."},
+ {"id": "v6_accuse", "text": "You have three accusations: who did it, and where it is hidden. Then the truth is revealed."},
+ {"id": "v7_rewards", "text": "Points, streak badges, hidden collectibles and a nightly leaderboard bring detectives back every night."},
+ {"id": "v8_proof", "text": "A solver guarantees every case has exactly one answer, and the server checks every accusation."},
+ {"id": "v9_close", "text": "Christmas After Dark. A new mystery every night, solved together."}
+]

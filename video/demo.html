@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas After Dark demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: Xmas; src: url('MountainsofChristmas-Bold.ttf'); }
+:root { --gold:#F5C518; --gold2:#ffdf6b; --red:#D21034; --green:#1f9d55; --snow:#f4f7ff; --muted:#a9b4d0; --navy:#0b1430; --ink:#050a19; --line:rgba(255,255,255,.14); }
+* { box-sizing:border-box; margin:0; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:var(--ink); font-family:Manrope,sans-serif; color:var(--snow); }
+#stage { position:relative; width:1920px; height:1080px; overflow:hidden;
+  background: radial-gradient(900px 600px at 85% -10%, rgba(245,197,24,.16), transparent 60%), radial-gradient(1100px 700px at -10% 110%, rgba(210,16,52,.16), transparent 60%), linear-gradient(180deg, #0d1838, #070d22); }
+#flakes { position:absolute; inset:0; pointer-events:none; }
+#flakes i { position:absolute; top:-10px; border-radius:50%; background:#fff; opacity:.55; }
+#lights { position:absolute; left:0; right:0; top:0; height:40px; }
+.scene { position:absolute; inset:0; opacity:0; will-change:opacity, transform; }
+.abs { position:absolute; }
+.xmas { font-family:Xmas, serif; font-weight:700; }
+.kicker { font-weight:800; font-size:24px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+.title { font-family:Xmas; font-weight:700; font-size:92px; line-height:1; }
+.title em { font-style:normal; color:var(--gold2); }
+.sub { font-weight:700; font-size:32px; color:var(--muted); line-height:1.35; }
+/* phone */
+.phone { position:absolute; width:420px; height:892px; padding:14px; border-radius:62px; background:#0a0a10; box-shadow:0 44px 90px rgba(0,0,0,.55), 0 0 0 2px #2c3350, 0 0 80px rgba(245,197,24,.10); }
+.phone .scr { position:relative; width:100%; height:100%; border-radius:48px; overflow:hidden; background:var(--ink); }
+.phone video, .phone img.fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.phone .cam { position:absolute; top:12px; left:50%; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#0a0a10; z-index:5; }
+.tag { position:absolute; padding:6px 12px; border-radius:10px; background:rgba(5,10,25,.82); border:1px solid var(--line); color:#fff; font-weight:700; font-size:16px; z-index:6; white-space:nowrap; }
+/* callouts & chips */
+.callout { position:absolute; display:flex; align-items:center; gap:18px; padding:18px 26px; border-radius:22px; background:rgba(16,26,58,.92); border:2px solid var(--line); box-shadow:0 18px 40px rgba(0,0,0,.35); font-weight:800; font-size:34px; white-space:nowrap; }
+.callout.gold { border-color:var(--gold); }
+.callout.red { border-color:var(--red); }
+.callout .ic { font-size:40px; }
+.callout small { display:block; font-size:22px; color:var(--muted); font-weight:700; margin-top:2px; }
+.chip { display:inline-flex; align-items:center; gap:12px; padding:12px 22px; border-radius:999px; background:rgba(255,255,255,.07); border:2px solid var(--line); font-weight:800; font-size:26px; white-space:nowrap; }
+.chip b { color:var(--gold2); }
+/* code */
+.code { position:absolute; background:#0a0f20; color:#e8ecf7; border:2px solid var(--line); border-radius:26px; padding:30px 34px; font-family:'JetBrains Mono',monospace; font-size:21px; line-height:1.6; box-shadow:0 30px 70px rgba(0,0,0,.45); white-space:pre; }
+.code .k { color:var(--gold); } .code .c { color:#7f8aa8; } .code .h { background:rgba(245,197,24,.16); border-radius:6px; } .code .g { color:#8fe0a8; }
+.file { font-family:Manrope; font-weight:800; font-size:16px; letter-spacing:.1em; text-transform:uppercase; color:#7f8aa8; margin-bottom:10px; }
+.card { position:absolute; background:rgba(16,26,58,.92); border-radius:26px; border:2px solid var(--line); box-shadow:0 26px 60px rgba(0,0,0,.4); }
+/* captions + chapters */
+#cap { position:absolute; left:50%; bottom:70px; transform:translateX(-50%); max-width:1500px; text-align:center; font-weight:700; font-size:31px; line-height:1.3; color:#fff; background:rgba(5,10,25,.86); border:1px solid var(--line); padding:12px 26px; border-radius:16px; opacity:0; z-index:20; }
+#chapters { position:absolute; left:120px; right:120px; bottom:26px; display:flex; gap:14px; opacity:0; z-index:20; }
+#chapters .ch { flex:1; }
+#chapters .tr { height:6px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
+#chapters .tr i { display:block; height:100%; width:0; background:var(--gold); }
+#chapters .nm { margin-top:6px; font-weight:800; font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+#fade { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; z-index:30; }
+.crop { position:absolute; overflow:hidden; border-radius:22px; border:2px solid var(--gold); box-shadow:0 20px 50px rgba(0,0,0,.45); }
+.crop img { position:absolute; left:0; }
+.meter { display:flex; align-items:center; gap:16px; font-weight:800; font-size:26px; margin-top:14px; }
+.meter .bar { flex:1; height:16px; border-radius:9px; background:rgba(255,255,255,.1); overflow:hidden; }
+.meter .bar i { display:block; height:100%; width:0; background:var(--red); border-radius:9px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="flakes"></div>
+<svg id="lights" viewBox="0 0 1920 40" preserveAspectRatio="none"></svg>
+
+<!-- S1 hello -->
+<div class="scene" id="s1">
+  <div class="phone" id="s1p" style="left:1250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v1" src="px/splash.mp4" muted preload="auto"></video>
+  </div></div>
+  <div class="abs" style="left:150px; top:230px; width:1050px;">
+    <div class="kicker" id="s1k">Reddit · Game of the Day</div>
+    <div class="sub" id="s1h" style="margin-top:26px; font-size:46px; color:var(--snow);">👋 Hello! It's Christmas…</div>
+    <div class="xmas" id="s1logo" style="font-size:150px; line-height:.95; margin-top:20px;">Christmas<br><span style="color:var(--gold2)">After Dark</span></div>
+    <div class="sub" id="s1a" style="margin-top:30px; font-size:38px;">🎄 A Christmas mystery game I built for Reddit</div>
+  </div>
+</div>
+
+<!-- S2 story -->
+<div class="scene" id="s2">
+  <div class="phone" id="s2p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v2" src="px/play.mp4" muted preload="auto"></video>
+  </div></div>
+  <div class="abs" style="left:800px; top:150px; width:1000px;">
+    <div class="kicker" id="s2k">🕛 Every night at midnight</div>
+    <div class="title" id="s2t" style="margin-top:14px;">Something precious<br><em>disappears.</em></div>
+    <div class="sub" id="s2s" style="margin-top:22px;">5 townsfolk were out in the snow. One of them took it and hid it in town. Same case for the whole subreddit.</div>
+    <div id="s2items" style="margin-top:30px; display:flex; flex-wrap:wrap; gap:14px; max-width:1000px;">
+      <span class="chip">⭐ Christmas Star</span><span class="chip">🔔 Golden Bell</span><span class="chip">🎵 Music box</span>
+      <span class="chip">🍪 Gingerbread recipe</span><span class="chip">🏮 Station lantern</span><span class="chip">🗝️ Workshop key</span><span class="chip">🛷 Sleigh bells</span>
+    </div>
+  </div>
+</div>
+
+<!-- S3 explore -->
+<div class="scene" id="s3">
+  <div class="phone" id="s3p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v3" src="px/play.mp4" muted preload="auto"></video>
+    <div class="tag" id="s3tag" style="left:14px; top:96px;">2× speed</div>
+  </div></div>
+  <div class="abs" style="left:800px; top:120px;">
+    <div class="kicker" id="s3k">You are the detective</div>
+    <div class="title" id="s3t" style="margin-top:10px; font-size:80px;">Search the town.</div>
+  </div>
+  <div class="callout" id="c31" style="left:800px; top:320px;"><span class="ic">🔍</span><div>5 places · 15 hiding spots<small>tap the glowing spots</small></div></div>
+  <div class="callout gold" id="c32" style="left:800px; top:470px;"><span class="ic">📜</span><div>Clues fill your case file<small>footprints, witnesses, alibis, trails</small></div></div>
+  <div class="callout" id="c33" style="left:800px; top:620px;"><span class="ic">🔔</span><div>A hidden collectible every night<small>12 to find this Christmas</small></div></div>
+  <div class="callout red" id="c34" style="left:800px; top:770px;"><span class="ic">✗</span><div>Rule suspects out<small>coat · boots · hat · height</small></div></div>
+</div>
+
+<!-- S4 tips -->
+<div class="scene" id="s4">
+  <div class="phone" id="s4p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v4" src="px/play.mp4" muted preload="auto"></video>
+    <div class="tag" id="s4tag" style="left:14px; bottom:16px;">test server · simulated players</div>
+  </div></div>
+  <div class="abs" style="left:800px; top:150px; width:1050px;">
+    <div class="kicker" id="s4k">Solved together</div>
+    <div class="title" id="s4t" style="margin-top:12px;">Your own <em>secret tip.</em></div>
+    <div class="sub" id="s4s" style="margin-top:18px;">Every player gets a different private witness tip.</div>
+  </div>
+  <div class="callout gold" id="c41" style="left:800px; top:470px;"><span class="ic">🤫</span><div>A different tip for every detective<small>a real shortcut, never required</small></div></div>
+  <div class="callout" id="c42" style="left:800px; top:620px;"><span class="ic">📌</span><div>Share it on the Investigation Board<small>live for everyone on the post</small></div></div>
+  <div class="callout red" id="c43" style="left:800px; top:770px;"><span class="ic">💬</span><div>…and in the post's comments<small>only when you press the button</small></div></div>
+</div>
+
+<!-- S5 suspicion meter -->
+<div class="scene" id="s5">
+  <div class="phone" id="s5p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v5" src="px/play.mp4" muted preload="auto"></video>
+    <div class="tag" style="left:14px; bottom:16px;">test server · simulated players</div>
+  </div></div>
+  <div class="abs" style="left:800px; top:130px; width:1050px;">
+    <div class="kicker" id="s5k">Live, in real time</div>
+    <div class="title" id="s5t" style="margin-top:12px;">Town <em>suspicion</em> meter</div>
+  </div>
+  <div class="card" id="s5m" style="left:800px; top:340px; width:760px; padding:26px 32px;">
+    <div class="kicker" style="font-size:18px; color:var(--muted);">Who the town suspects tonight</div>
+    <div class="meter"><span style="width:110px">Clara</span><div class="bar"><i id="m1"></i></div><span id="m1t" style="width:70px">31%</span></div>
+    <div class="meter"><span style="width:110px">Ingrid</span><div class="bar"><i id="m2"></i></div><span id="m2t" style="width:70px">23%</span></div>
+    <div class="meter"><span style="width:110px">Rosa</span><div class="bar"><i id="m3"></i></div><span id="m3t" style="width:70px">8%</span></div>
+  </div>
+  <div class="crop" id="s5c" style="left:800px; top:640px; width:760px; height:74px;"><img src="stills/splash_still.png" style="width:760px; top:-1410px;"></div>
+  <div class="callout red" id="c51" style="left:800px; top:780px;"><span class="ic">⚠️</span><div>But the crowd can be wrong<small>hunches stop counting once you accuse</small></div></div>
+</div>
+
+<!-- S6 accuse + reveal -->
+<div class="scene" id="s6">
+  <div class="phone" id="s6p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v6" src="px/play.mp4" muted preload="auto"></video>
+    <div class="tag" id="s6tag" style="left:14px; top:96px;">2× speed</div>
+  </div></div>
+  <div class="abs" style="left:800px; top:130px;">
+    <div class="kicker" id="s6k">3 accusations</div>
+    <div class="title" id="s6t" style="margin-top:10px;">Who? <em>And where?</em></div>
+  </div>
+  <div class="callout" id="c61" style="left:800px; top:340px;"><span class="ic">⚖️</span><div>Name the thief + the hiding place<small>checked on the server</small></div></div>
+  <div class="callout gold" id="c62" style="left:800px; top:490px;"><span class="ic">🟨</span><div>“Right person, wrong place”<small>honest feedback, but it costs points</small></div></div>
+  <div class="callout red" id="c63" style="left:800px; top:640px;"><span class="ic">🔦</span><div>The spotlight reveal<small>“It was Clara!”</small></div></div>
+</div>
+
+<!-- S7 rewards -->
+<div class="scene" id="s7">
+  <div class="phone" id="s7p" style="left:250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <video id="v7" src="px/play.mp4" muted preload="auto"></video>
+  </div></div>
+  <div class="abs" style="left:800px; top:130px;">
+    <div class="kicker" id="s7k">Come back every night</div>
+    <div class="title" id="s7t" style="margin-top:10px;">Points. Streaks. <em>Treasures.</em></div>
+  </div>
+  <div class="callout gold" id="c71" style="left:800px; top:340px;"><span class="ic">🏆</span><div>800 points · #4 tonight<small>fewer accusations = more points</small></div></div>
+  <div class="callout" id="c72" style="left:800px; top:490px;"><span class="ic">🔥</span><div>Streak badges as user flair<small>❄️ 2 · 🔎 5 · 🔔 7 · 🕵️ 14 · 🎄 24 nights</small></div></div>
+  <div class="callout" id="c73" style="left:800px; top:640px;"><span class="ic">🎁</span><div>Christmas collection<small>one hidden collectible every night</small></div></div>
+  <div class="callout red" id="c74" style="left:800px; top:790px;"><span class="ic">🏅</span><div>Nightly leaderboard + countdown<small>spoiler-free result sharing</small></div></div>
+</div>
+
+<!-- S8 proof -->
+<div class="scene" id="s8">
+  <div class="abs" style="left:150px; top:110px;">
+    <div class="kicker" id="s8k">Built on Devvit Web</div>
+    <div class="title" id="s8t" style="margin-top:10px; font-size:84px;">Fair every night. <em>No cheating.</em></div>
+  </div>
+  <div class="code" id="s8c" style="left:150px; top:300px; width:1060px;"><div class="file">src/shared/case.ts · the case generator</div><span class="c">// suspects are lookalikes: each shares 1-3 traits with the thief</span>
+<span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> useful)
+  <span class="k">if</span> (candidates(suspects, [...sClues, c]).length &lt; before) sClues.push(c);
+<span class="h"><span class="k">if</span> (candidates(suspects, sClues).length !== 1) <span class="k">continue</span>;  <span class="c">// exactly one thief</span></span>
+<span class="c">// must combine clues: no pair of clues may name the thief</span>
+<span class="k">if</span> (anyPair(sClues, (a, b) =&gt; candidates(suspects, [a, b]).length === 1)) <span class="k">continue</span>;
+<span class="h">placeCandidates(placeClues) → [hidden]          <span class="c">// exactly one place</span></span></div>
+  <div class="card" id="s8r" style="left:1270px; top:300px; width:500px; padding:28px 32px;">
+    <div class="kicker" style="font-size:18px;">npm run test:unit</div>
+    <div style="font-family:'JetBrains Mono'; font-size:22px; line-height:1.75; margin-top:12px;">
+      <div class="g" style="color:#8fe0a8">✔ one thief, one place</div>
+      <div style="color:#8fe0a8">✔ answer never sent early</div>
+      <div style="color:#8fe0a8">✔ tips true + per player</div>
+      <div style="color:#8fe0a8">✔ accusations server-checked</div>
+      <div style="color:#8fe0a8">✔ one hunch per detective</div>
+      <div style="margin-top:10px; font-weight:700; font-size:30px; color:var(--gold2)">14 / 14 passing</div>
+    </div>
+  </div>
+  <div id="s8chips" class="abs" style="left:150px; top:770px; display:flex; gap:14px; flex-wrap:wrap; width:1620px;">
+    <span class="chip">⚛️ React 19</span><span class="chip">🧠 Redis</span><span class="chip">⚡ Realtime</span><span class="chip">⏰ Scheduler: new post nightly</span><span class="chip">🎨 All art hand-coded SVG</span><span class="chip">🌐 No external calls</span>
+  </div>
+</div>
+
+<!-- S9 close -->
+<div class="scene" id="s9">
+  <div class="phone" id="s9p" style="left:1250px; top:96px;"><div class="scr"><div class="cam"></div>
+    <img class="fill" src="stills/splash_done_still.png">
+  </div></div>
+  <div class="abs" style="left:150px; top:250px; width:1050px;">
+    <div class="xmas" id="s9logo" style="font-size:150px; line-height:.95;">Christmas<br><span style="color:var(--gold2)">After Dark</span></div>
+    <div class="sub" id="s9s" style="margin-top:34px; font-size:44px; color:var(--snow);">🔎 A new mystery every night,<br><b style="color:var(--gold2)">solved together.</b></div>
+    <div class="sub" id="s9u" style="margin-top:28px; font-size:28px;">Play it on Reddit · r/christmas_after_d_dev</div>
+  </div>
+</div>
+
+<div id="cap"></div>
+<div id="chapters">
+  <div class="ch"><div class="tr"><i id="cb0"></i></div><div class="nm">The case</div></div>
+  <div class="ch"><div class="tr"><i id="cb1"></i></div><div class="nm">Investigate</div></div>
+  <div class="ch"><div class="tr"><i id="cb2"></i></div><div class="nm">Together</div></div>
+  <div class="ch"><div class="tr"><i id="cb3"></i></div><div class="nm">Solve + rewards</div></div>
+  <div class="ch"><div class="tr"><i id="cb4"></i></div><div class="nm">Built</div></div>
+</div>
+<div id="fade"></div>
+</div>
+<script src="timeline.js"></script>
+</body>
+</html>
